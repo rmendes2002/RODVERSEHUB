@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Roteiro · RodverseHub</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; background: #0a0a0a; color: #f0f0f0; min-height: 100vh; }
+
+  .header { padding: 24px 48px; border-bottom: 1px solid #141414; display: flex; align-items: center; justify-content: space-between; }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .header-logo img { height: 24px; opacity: 0.9; }
+  .header-div { width: 1px; height: 24px; background: #1e1e1e; }
+  .header-back { font-size: 11px; color: #555; text-decoration: none; letter-spacing: 0.08em; transition: color 0.15s; }
+  .header-back:hover { color: #ccf656; }
+  .header-title { font-size: 13px; font-weight: 600; color: #888; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+  .page-title { font-size: 32px; font-weight: 900; letter-spacing: -0.02em; color: #f0f0f0; margin-bottom: 8px; }
+  .page-title span { color: #ccf656; }
+  .page-sub { font-size: 13px; font-weight: 300; color: #555; margin-bottom: 48px; }
+
+  .section { margin-bottom: 40px; }
+  .section-title { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; color: #ccf656; text-transform: uppercase; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid #1a1a1a; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid.single { grid-template-columns: 1fr; }
+  .form-grid.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11px; font-weight: 600; color: #666; letter-spacing: 0.08em; text-transform: uppercase; }
+  .field input, .field textarea, .field select {
+    background: #141414; border: 1px solid #1e1e1e; border-radius: 3px;
+    padding: 12px 14px; font-family: inherit; font-size: 13px; font-weight: 300;
+    color: #f0f0f0; outline: none; transition: border-color 0.15s;
+  }
+  .field input:focus, .field textarea:focus { border-color: #ccf656; }
+  .field textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+  .field input[type="file"] { color: #555; cursor: pointer; }
+  .field input[type="file"]::-webkit-file-upload-button {
+    background: #1e1e1e; border: 1px solid #2a2a2a; color: #777;
+    padding: 6px 12px; border-radius: 2px; cursor: pointer;
+    font-family: inherit; font-size: 11px; margin-right: 10px;
+  }
+
+  .planos-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .btn-sm { background: #141414; border: 1px solid #1e1e1e; color: #777; padding: 8px 16px; border-radius: 3px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; transition: all 0.15s; }
+  .btn-sm:hover { border-color: #ccf656; color: #ccf656; }
+  .planos-count { font-size: 12px; color: #444; }
+
+  .plano-card { background: #0f0f0f; border: 1px solid #1e1e1e; border-radius: 4px; padding: 24px; margin-bottom: 10px; }
+  .plano-header { font-size: 10px; font-weight: 700; color: #ccf656; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 16px; }
+  .plano-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .plano-grid .span2 { grid-column: span 2; }
+
+  .btn-submit { width: 100%; padding: 18px; background: #ccf656; color: #0a0a0a; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; transition: opacity 0.15s; margin-top: 8px; }
+  .btn-submit:hover { opacity: 0.85; }
+  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+  .loading { display: none; text-align: center; padding: 20px; }
+  .loading.active { display: block; }
+  .loading p { font-size: 13px; color: #555; margin-top: 10px; }
+  .spinner { width: 28px; height: 28px; border: 2px solid #1a1a1a; border-top-color: #ccf656; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-logo"><img src="/static/logo-branco.png" alt="Rodverse"></div>
+    <div class="header-div"></div>
+    <a class="header-back" href="/">← Hub</a>
+  </div>
+  <div class="header-title">Gerador de Roteiro</div>
+</div>
+
+<div class="container">
+  <div class="page-title">Gerador de <span>Roteiro</span></div>
+  <div class="page-sub">Preencha as informações abaixo para gerar o documento PDF.</div>
+
+  <form id="form" enctype="multipart/form-data">
+
+    <div class="section">
+      <div class="section-title">Informações do Projeto</div>
+      <div class="form-grid">
+        <div class="field"><label>Cliente *</label><input type="text" name="cliente" placeholder="Ex: Shopping Rio Sul" required></div>
+        <div class="field"><label>Nome do Projeto *</label><input type="text" name="projeto" placeholder="Ex: Lançamento Birkenstock" required></div>
+        <div class="field"><label>Tipo de Produção *</label><input type="text" name="tipo" placeholder="Ex: Produção com IA" required></div>
+        <div class="field"><label>Check Point</label><input type="number" name="checkpoint" value="1" min="1"></div>
+        <div class="field"><label>Logo do Cliente (PNG transparente)</label><input type="file" name="logo_cliente" accept=".png"></div>
+        <div class="field"><label>Cor de Destaque</label><input type="text" name="cor" value="#ccf656" placeholder="#ccf656"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Defesa de Conceito</div>
+      <div class="form-grid single">
+        <div class="field"><label>Título *</label><input type="text" name="defesa_titulo" placeholder="Ex: Não estamos falando só de anunciar uma loja." required></div>
+        <div class="field"><label>Texto (separe parágrafos com linha em branco) *</label><textarea name="defesa_texto" placeholder="Cole o texto da defesa aqui..." required></textarea></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Planos de Cena</div>
+      <div class="planos-bar">
+        <button type="button" class="btn-sm" onclick="addPlano()">+ Adicionar Plano</button>
+        <button type="button" class="btn-sm" onclick="rmPlano()">− Remover Último</button>
+        <span class="planos-count" id="cnt">0 planos</span>
+      </div>
+      <div id="planos"></div>
+      <input type="hidden" name="num_planos" id="num_planos" value="0">
+    </div>
+
+    <div class="loading" id="loading"><div class="spinner"></div><p>Gerando o documento...</p></div>
+    <button type="submit" class="btn-submit" id="btn">Gerar PDF</button>
+  </form>
+</div>
+
+<script>
+let n = 0;
+function addPlano() {
+  n++;
+  document.getElementById('num_planos').value = n;
+  document.getElementById('cnt').textContent = n + (n===1?' plano':' planos');
+  const d = document.createElement('div');
+  d.className = 'plano-card'; d.id = 'p'+n;
+  d.innerHTML = `<div class="plano-header">Plano ${String(n).padStart(2,'0')}</div>
+  <div class="plano-grid">
+    <div class="field"><label>Localização</label><input type="text" name="cena_${n}_local" placeholder="Ex: Praia de Ipanema"></div>
+    <div class="field"><label>Imagem</label><input type="file" name="cena_${n}_img" accept="image/*"></div>
+    <div class="field span2"><label>Descrição *</label><textarea name="cena_${n}_desc" placeholder="Descreva o que acontece neste plano..."></textarea></div>
+  </div>`;
+  document.getElementById('planos').appendChild(d);
+}
+function rmPlano() {
+  if(!n) return;
+  document.getElementById('p'+n)?.remove();
+  n--;
+  document.getElementById('num_planos').value = n;
+  document.getElementById('cnt').textContent = n + (n===1?' plano':' planos');
+}
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('btn');
+  btn.disabled = true;
+  document.getElementById('loading').classList.add('active');
+  try {
+    const r = await fetch('/gerar/roteiro', {method:'POST', body: new FormData(e.target)});
+    if(r.ok) {
+      const blob = await r.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const cd = r.headers.get('Content-Disposition');
+      const m = cd && cd.match(/filename="(.+)"/);
+      a.download = m ? m[1] : 'roteiro.pdf';
+      a.click();
+    } else {
+      const err = await r.json();
+      alert('Erro: ' + err.erro);
+    }
+  } catch(err) { alert('Erro: ' + err.message); }
+  finally { btn.disabled=false; document.getElementById('loading').classList.remove('active'); }
+});
+</script>
+</body>
+</html>
